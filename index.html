@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cooperacha para los audífonos de Cielito</title>
+<meta property="og:title" content="Cooperacha para los audífonos de Cielito">
+<meta property="og:description" content="Mira cómo va la meta y coopera.">
+<style>
+@font-face{font-family:Lilita;src:url(lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Outfit;src:url(outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#1557c7;color:#fff;font:500 18px/1.5 Outfit,system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:32px 20px 48px;display:grid;gap:32px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:center}
+h1{grid-column:1/-1;margin:0;font:400 clamp(24px,5.6vw,44px)/1.15 Lilita,sans-serif;text-align:center}
+h1 b{display:block;font-weight:400;font-size:clamp(88px,24vw,210px);line-height:.95;color:#ffd23f}
+.foto{position:relative;width:min(100%,380px);margin:auto;aspect-ratio:871/1151}
+.foto img{position:absolute;inset:0;width:100%;height:100%}
+.foto .vacio{filter:brightness(0);opacity:.28}
+.foto .lleno{clip-path:inset(100% 0 0 0);transition:clip-path 1.2s ease-out}
+.panel{background:#ffd23f;color:#0b2a63;border-radius:32px;padding:28px}
+.junta{font:400 clamp(72px,18vw,112px)/1 Lilita,sans-serif;margin:0}
+.panel p{margin:0}
+.barra{height:22px;border-radius:11px;background:#fff;overflow:hidden;margin:16px 0 10px}
+.barra i{display:block;height:100%;width:0;background:#1557c7;transition:width 1.2s ease-out}
+.falta{font-weight:700;font-size:20px}
+.boton{display:block;margin-top:22px;padding:17px 20px;border-radius:18px;background:#0b2a63;color:#fff;font-weight:700;font-size:20px;line-height:1.3;text-align:center;text-decoration:none}
+.boton:hover{background:#071d47}
+.boton:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.nota{margin-top:12px!important;font-size:16px}
+.lista{list-style:none;margin:20px 0 0;padding:0}
+.lista li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:2px solid #e0b41f}
+.lista b{font-weight:700}
+.frase{grid-column:1/-1;margin:0;font:400 clamp(24px,5vw,36px)/1.2 Lilita,sans-serif;text-align:center}
+@media (prefers-reduced-motion:reduce){.foto .lleno,.barra i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cooperacha para los audífonos de <b>Cielito</b></h1>
+<div class="foto">
+<img class="vacio" src="audifonos.webp" alt="">
+<img class="lleno" id="lleno" src="audifonos.webp" alt="Audífonos de diadema blancos que se van llenando conforme avanza la meta">
+</div>
+<section class="panel" aria-live="polite">
+<p>Llevamos</p>
+<p class="junta" id="junta">…</p>
+<div class="barra" id="barra" role="progressbar" aria-label="Avance de la meta" aria-valuemin="0" aria-valuemax="100"><i id="relleno"></i></div>
+<p class="falta" id="falta">Cargando la meta</p>
+<a class="boton" id="boton" href="https://wa.me/?text=Hola%20Diego%2C%20quiero%20cooperar%20para%20los%20aud%C3%ADfonos%20de%20Cielito.%20%C2%BFMe%20pasas%20tu%20CLABE%3F">Pedirle la CLABE a Diego</a>
+<p class="nota" id="nota">Se abre WhatsApp con el mensaje listo. Elige a Diego y envíalo. Cuando transfieras, mándale tu comprobante.</p>
+<ul class="lista" id="lista"></ul>
+</section>
+<p class="frase">Para que quite sus bocinas y nos deje concentrarnos</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const pesos=n=>'$'+n.toLocaleString('es-MX',{maximumFractionDigits:2});
+fetch('datos.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  const total=d.aportaciones.reduce((s,a)=>s+Number(a.monto),0);
+  const pct=Math.min(100,Math.round(total/d.meta*100));
+  $('junta').textContent=pesos(total);
+  $('falta').textContent=total>=d.meta?'¡Meta cumplida! Ya se pueden comprar.':'Faltan '+pesos(d.meta-total)+' de '+pesos(d.meta);
+  $('barra').setAttribute('aria-valuenow',pct);
+  if(total>=d.meta){$('boton').hidden=true;$('boton').style.display='none';$('nota').hidden=true}
+  for(const a of d.aportaciones){
+    const li=document.createElement('li'),n=document.createElement('span'),m=document.createElement('b');
+    n.textContent=a.nombre||'Anónimo';m.textContent=pesos(Number(a.monto));li.append(n,m);$('lista').append(li);
+  }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    $('relleno').style.width=pct+'%';
+    $('lleno').style.clipPath='inset('+(100-pct)+'% 0 0 0)';
+  }));
+}).catch(()=>{$('junta').textContent='';$('falta').textContent='No se pudo cargar el avance. Recarga la página.'});
+</script>
+</body>
+</html>
