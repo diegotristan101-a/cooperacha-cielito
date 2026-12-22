@@ -25,10 +25,14 @@ h1 b{display:block;font-weight:400;font-size:clamp(88px,24vw,210px);line-height:
 .barra{height:22px;border-radius:11px;background:#fff;overflow:hidden;margin:16px 0 10px}
 .barra i{display:block;height:100%;width:0;background:#1557c7;transition:width 1.2s ease-out}
 .falta{font-weight:700;font-size:20px}
-.boton{display:block;margin-top:22px;padding:17px 20px;border-radius:18px;background:#0b2a63;color:#fff;font-weight:700;font-size:20px;line-height:1.3;text-align:center;text-decoration:none}
+.cuenta{margin-top:22px}
+.numero{font-weight:700;font-size:clamp(20px,5.6vw,26px);letter-spacing:.02em;overflow-wrap:anywhere}
+.boton{display:block;width:100%;border:0;font-family:inherit;cursor:pointer;margin-top:12px;padding:17px 20px;border-radius:18px;background:#0b2a63;color:#fff;font-weight:700;font-size:20px;line-height:1.3;text-align:center;text-decoration:none}
+.boton.claro{background:#fff;color:#0b2a63}
+.boton.claro:hover{background:#eaf0fb}
+.nota{margin-top:10px!important;font-size:16px}
 .boton:hover{background:#071d47}
 .boton:focus-visible{outline:4px solid #fff;outline-offset:3px}
-.nota{margin-top:12px!important;font-size:16px}
 .lista{list-style:none;margin:20px 0 0;padding:0}
 .lista li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:2px solid #e0b41f}
 .lista b{font-weight:700}
@@ -48,8 +52,9 @@ h1 b{display:block;font-weight:400;font-size:clamp(88px,24vw,210px);line-height:
 <p class="junta" id="junta">…</p>
 <div class="barra" id="barra" role="progressbar" aria-label="Avance de la meta" aria-valuemin="0" aria-valuemax="100"><i id="relleno"></i></div>
 <p class="falta" id="falta">Cargando la meta</p>
-<a class="boton" id="boton" href="https://wa.me/?text=Hola%20Diego%2C%20quiero%20cooperar%20para%20los%20aud%C3%ADfonos%20de%20Cielito.%20%C2%BFMe%20pasas%20tu%20CLABE%3F">Pedirle la CLABE a Diego</a>
-<p class="nota" id="nota">Se abre WhatsApp con el mensaje listo. Elige a Diego y envíalo. Cuando transfieras, mándale tu comprobante.</p>
+<div class="cuenta" id="cuenta" hidden><p>Número de cuenta</p><p class="numero" id="numero"></p><button class="boton" id="copiar" type="button">Copiar número</button></div>
+<div id="comprobante"><a class="boton claro" href="https://wa.me/?text=Hola%20Cielito%2C%20te%20mando%20mi%20comprobante%20de%20la%20cooperacha%20para%20los%20aud%C3%ADfonos.">Mandar comprobante a Cielito</a>
+<p class="nota">Se abre WhatsApp con el mensaje listo. Elige a Cielito y adjunta tu comprobante.</p></div>
 <ul class="lista" id="lista"></ul>
 </section>
 <p class="frase">Para que quite sus bocinas y nos deje concentrarnos</p>
@@ -63,7 +68,16 @@ fetch('datos.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;r
   $('junta').textContent=pesos(total);
   $('falta').textContent=total>=d.meta?'¡Meta cumplida! Ya se pueden comprar.':'Faltan '+pesos(d.meta-total)+' de '+pesos(d.meta);
   $('barra').setAttribute('aria-valuenow',pct);
-  if(total>=d.meta){$('boton').hidden=true;$('boton').style.display='none';$('nota').hidden=true}
+  const cuenta=String(d.cuenta||'').trim();
+  if(cuenta&&total<d.meta){
+    $('numero').textContent=cuenta;$('cuenta').hidden=false;
+    $('copiar').onclick=async()=>{
+      try{await navigator.clipboard.writeText(cuenta.replace(/\s/g,''));$('copiar').textContent='Copiado'}
+      catch{getSelection().selectAllChildren($('numero'));$('copiar').textContent='Mantén presionado el número para copiarlo'}
+      setTimeout(()=>$('copiar').textContent='Copiar número',2500);
+    };
+  }
+  $('comprobante').hidden=total>=d.meta;
   for(const a of d.aportaciones){
     const li=document.createElement('li'),n=document.createElement('span'),m=document.createElement('b');
     n.textContent=a.nombre||'Anónimo';m.textContent=pesos(Number(a.monto));li.append(n,m);$('lista').append(li);
